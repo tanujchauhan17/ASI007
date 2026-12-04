@@ -204,10 +204,13 @@
           const L = window.L;
           if (!leafletUserMarkerRef.current) {
             const pulseIcon = L.divIcon({
-              html: `<div style="width:20px;height:20px;background:#2563EB;border:3.5px solid #FFFFFF;border-radius:9999px;box-shadow:0 0 0 6px rgba(37,99,235,0.32);"></div>`,
+              html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-10px);">
+                <div style="width:20px;height:20px;background:#2563EB;border:3.5px solid #FFFFFF;border-radius:9999px;box-shadow:0 0 0 6px rgba(37,99,235,0.32);"></div>
+                <div style="margin-top:3px;background:#1D4ED8;color:#FFFFFF;font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.25);">You</div>
+              </div>`,
               className: '',
-              iconSize: [20, 20],
-              iconAnchor: [10, 10],
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
             });
             leafletUserMarkerRef.current = L.marker([loc.lat, loc.lng], {
               icon: pulseIcon,
@@ -327,13 +330,17 @@
 
           CAMPUS_LANDMARKS.forEach((place, index) => {
             const customIcon = L.divIcon({
-              html: `<div style="background-color:${place.color};color:#fff;width:34px;height:34px;border-radius:9999px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:sans-serif;">${
+              html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
+                <div style="background-color:${place.color};color:#fff;width:32px;height:32px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:system-ui,sans-serif;">${
                 index + 1
-              }</div>`,
+              }</div>
+                <div style="margin-top:3px;background:rgba(255,255,255,0.96);color:#0F172A;border:1.5px solid ${place.color};border-radius:8px;padding:1.5px 6px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);line-height:1.2;">${
+                place.shortName
+              }</div>
+              </div>`,
               className: '',
-              iconSize: [34, 34],
-              iconAnchor: [17, 17],
-              popupAnchor: [0, -18],
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
             });
 
             const marker = L.marker([place.lat, place.lng], {
@@ -462,7 +469,6 @@
           setIsRouting(false);
         };
 
-        // One-tap "Walk Here" from any selected landmark card
         const handleWalkHere = (place) => {
           const startId = userLocation ? 'my-gps-location' : 'iitd-main-gate';
           setOriginId(startId);
@@ -537,7 +543,7 @@
 
             {/* Main Split Container (Desktop Sidebar + Full-Screen Mobile Map) */}
             <div className="flex-1 flex flex-col lg:flex-row relative overflow-hidden">
-              {/* Desktop Left Sidebar (Hidden on Mobile, replaced by Mobile Bottom Sheet) */}
+              {/* Desktop Left Sidebar */}
               <aside className="hidden lg:flex lg:w-96 bg-white border-r border-slate-200 flex-col overflow-y-auto z-20">
                 <div className="p-4 border-b border-slate-100 bg-slate-50/70 space-y-2.5">
                   <div className="flex items-center justify-between">
@@ -701,7 +707,7 @@
                   </button>
                 </div>
 
-                {/* Active Route Pill Banner (When Route is Drawn) */}
+                {/* Active Route Pill Banner */}
                 {routeActive && routeStats && mobileTab === 'map' && (
                   <div className="absolute top-14 lg:top-4 left-3 right-16 lg:right-auto lg:w-80 z-10 bg-red-700 text-white rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -722,7 +728,7 @@
                   </div>
                 )}
 
-                {/* Floating Selected Place Card (Above Mobile Nav Bar) */}
+                {/* Floating Selected Place Card */}
                 {selectedPlace && mobileTab === 'map' && (
                   <div className="absolute bottom-3 left-3 right-3 lg:bottom-5 lg:left-5 lg:right-auto lg:w-96 z-10 bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-3.5">
                     <div className="flex items-start justify-between gap-2">
