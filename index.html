@@ -150,30 +150,26 @@
       function buildPinHtml(place, index, zoom) {
         const isZoomedOut = zoom < 17;
 
-        // Anti-overlap layout for Gulmohar (#4, south-west) and Nalanda (#6, north-east)
+        // Clean circle + label style matching Aravali (#7), gently nudged apart so Gulmohar & Nalanda never overlap
         if (place.id === 'gulmohar') {
-          const offsetX = isZoomedOut ? '-22px' : '-12px';
-          const offsetY = isZoomedOut ? '14px' : '8px';
-          return `<div style="position:relative;transform:translate(${offsetX},${offsetY});cursor:pointer;">
-            <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.97);border:2px solid ${place.color};border-radius:9999px;padding:2px 8px 2px 2px;box-shadow:0 3px 10px rgba(0,0,0,0.3);transform:translate(-50%,-50%);white-space:nowrap;">
-              <span style="background:${place.color};color:#fff;width:22px;height:22px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;font-family:system-ui,sans-serif;">${index + 1}</span>
-              <span style="color:#0F172A;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;">${place.shortName}</span>
-            </div>
+          const shiftX = isZoomedOut ? '-26px' : '-14px';
+          const shiftY = isZoomedOut ? '14px' : '8px';
+          return `<div style="position:relative;left:${shiftX};top:${shiftY};width:max-content;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
+            <div style="background-color:${place.color};color:#fff;width:30px;height:30px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:system-ui,sans-serif;">${index + 1}</div>
+            <div style="margin-top:3px;background:rgba(255,255,255,0.96);color:#0F172A;border:1.5px solid ${place.color};border-radius:8px;padding:1.5px 6px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);line-height:1.2;">${place.shortName}</div>
           </div>`;
         }
 
         if (place.id === 'nalanda') {
-          const offsetX = isZoomedOut ? '22px' : '12px';
-          const offsetY = isZoomedOut ? '-16px' : '-10px';
-          return `<div style="position:relative;transform:translate(${offsetX},${offsetY});cursor:pointer;">
-            <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.97);border:2px solid ${place.color};border-radius:9999px;padding:2px 8px 2px 2px;box-shadow:0 3px 10px rgba(0,0,0,0.3);transform:translate(-50%,-50%);white-space:nowrap;">
-              <span style="background:${place.color};color:#fff;width:22px;height:22px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;font-family:system-ui,sans-serif;">${index + 1}</span>
-              <span style="color:#0F172A;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;">${place.shortName}</span>
-            </div>
+          const shiftX = isZoomedOut ? '26px' : '14px';
+          const shiftY = isZoomedOut ? '-16px' : '-10px';
+          return `<div style="position:relative;left:${shiftX};top:${shiftY};width:max-content;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
+            <div style="background-color:${place.color};color:#fff;width:30px;height:30px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:system-ui,sans-serif;">${index + 1}</div>
+            <div style="margin-top:3px;background:rgba(255,255,255,0.96);color:#0F172A;border:1.5px solid ${place.color};border-radius:8px;padding:1.5px 6px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);line-height:1.2;">${place.shortName}</div>
           </div>`;
         }
 
-        return `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
+        return `<div style="width:max-content;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
           <div style="background-color:${place.color};color:#fff;width:30px;height:30px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:system-ui,sans-serif;">${
           index + 1
         }</div>
@@ -255,7 +251,7 @@
           const L = window.L;
           if (!leafletUserMarkerRef.current) {
             const pulseIcon = L.divIcon({
-              html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-10px);">
+              html: `<div style="width:max-content;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-10px);">
                 <div style="width:20px;height:20px;background:#2563EB;border:3.5px solid #FFFFFF;border-radius:9999px;box-shadow:0 0 0 6px rgba(37,99,235,0.32);"></div>
                 <div style="margin-top:3px;background:#1D4ED8;color:#FFFFFF;font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,0.25);">You</div>
               </div>`,
