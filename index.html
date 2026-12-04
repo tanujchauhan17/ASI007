@@ -147,6 +147,42 @@
         },
       ];
 
+      function buildPinHtml(place, index, zoom) {
+        const isZoomedOut = zoom < 17;
+
+        // Anti-overlap layout for Gulmohar (#4, south-west) and Nalanda (#6, north-east)
+        if (place.id === 'gulmohar') {
+          const offsetX = isZoomedOut ? '-22px' : '-12px';
+          const offsetY = isZoomedOut ? '14px' : '8px';
+          return `<div style="position:relative;transform:translate(${offsetX},${offsetY});cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.97);border:2px solid ${place.color};border-radius:9999px;padding:2px 8px 2px 2px;box-shadow:0 3px 10px rgba(0,0,0,0.3);transform:translate(-50%,-50%);white-space:nowrap;">
+              <span style="background:${place.color};color:#fff;width:22px;height:22px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;font-family:system-ui,sans-serif;">${index + 1}</span>
+              <span style="color:#0F172A;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;">${place.shortName}</span>
+            </div>
+          </div>`;
+        }
+
+        if (place.id === 'nalanda') {
+          const offsetX = isZoomedOut ? '22px' : '12px';
+          const offsetY = isZoomedOut ? '-16px' : '-10px';
+          return `<div style="position:relative;transform:translate(${offsetX},${offsetY});cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:4px;background:rgba(255,255,255,0.97);border:2px solid ${place.color};border-radius:9999px;padding:2px 8px 2px 2px;box-shadow:0 3px 10px rgba(0,0,0,0.3);transform:translate(-50%,-50%);white-space:nowrap;">
+              <span style="background:${place.color};color:#fff;width:22px;height:22px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;font-family:system-ui,sans-serif;">${index + 1}</span>
+              <span style="color:#0F172A;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;">${place.shortName}</span>
+            </div>
+          </div>`;
+        }
+
+        return `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
+          <div style="background-color:${place.color};color:#fff;width:30px;height:30px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;font-family:system-ui,sans-serif;">${
+          index + 1
+        }</div>
+          <div style="margin-top:3px;background:rgba(255,255,255,0.96);color:#0F172A;border:1.5px solid ${place.color};border-radius:8px;padding:1.5px 6px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);line-height:1.2;">${
+          place.shortName
+        }</div>
+        </div>`;
+      }
+
       function calculateWalkingEstimate(p1, p2) {
         if (!p1 || !p2 || (p1.id && p1.id === p2.id))
           return { distanceMeters: 0, walkMinutes: 0 };
@@ -176,10 +212,8 @@
         const [routeStats, setRouteStats] = useState(null);
         const [isRouting, setIsRouting] = useState(false);
 
-        // Mobile bottom sheet state: 'map' | 'route' | 'places'
         const [mobileTab, setMobileTab] = useState('map');
 
-        // Live GPS state
         const [userLocation, setUserLocation] = useState(null);
         const [gpsStatus, setGpsStatus] = useState('idle');
         const [gpsError, setGpsError] = useState('');
@@ -198,6 +232,23 @@
             place.shortName.toLowerCase().includes(searchQuery.toLowerCase()) ||
             place.category.toLowerCase().includes(searchQuery.toLowerCase())
         );
+
+        const refreshMarkerIcons = useCallback((zoomLevel) => {
+          if (!window.L) return;
+          CAMPUS_LANDMARKS.forEach((place, index) => {
+            const marker = leafletMarkersRef.current[place.id];
+            if (marker) {
+              marker.setIcon(
+                window.L.divIcon({
+                  html: buildPinHtml(place, index, zoomLevel),
+                  className: '',
+                  iconSize: [0, 0],
+                  iconAnchor: [0, 0],
+                })
+              );
+            }
+          });
+        }, []);
 
         const updateUserGpsOnMap = useCallback((loc, shouldCenter = false) => {
           if (!loc || !window.L || !leafletMapRef.current) return;
@@ -330,14 +381,7 @@
 
           CAMPUS_LANDMARKS.forEach((place, index) => {
             const customIcon = L.divIcon({
-              html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-16px);cursor:pointer;">
-                <div style="background-color:${place.color};color:#fff;width:32px;height:32px;border-radius:9999px;border:2.5px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:system-ui,sans-serif;">${
-                index + 1
-              }</div>
-                <div style="margin-top:3px;background:rgba(255,255,255,0.96);color:#0F172A;border:1.5px solid ${place.color};border-radius:8px;padding:1.5px 6px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.22);line-height:1.2;">${
-                place.shortName
-              }</div>
-              </div>`,
+              html: buildPinHtml(place, index, IIT_DELHI_ZOOM),
               className: '',
               iconSize: [0, 0],
               iconAnchor: [0, 0],
@@ -345,6 +389,7 @@
 
             const marker = L.marker([place.lat, place.lng], {
               icon: customIcon,
+              zIndexOffset: place.id === 'nalanda' ? 300 : 200,
             }).addTo(map);
 
             marker.on('click', () => {
@@ -355,6 +400,10 @@
             leafletMarkersRef.current[place.id] = marker;
           });
 
+          map.on('zoomend', () => {
+            refreshMarkerIcons(map.getZoom());
+          });
+
           handleLocateMe(false);
 
           return () => {
@@ -363,14 +412,14 @@
               navigator.geolocation.clearWatch(gpsWatchIdRef.current);
             }
           };
-        }, [handleLocateMe]);
+        }, [handleLocateMe, refreshMarkerIcons]);
 
         const handleSelectPlace = (place) => {
           setSelectedPlace(place);
           setDestinationId(place.id);
           setMobileTab('map');
           if (leafletMapRef.current) {
-            leafletMapRef.current.flyTo([place.lat, place.lng], 17, {
+            leafletMapRef.current.flyTo([place.lat, place.lng], 18, {
               duration: 0.5,
             });
           }
@@ -487,7 +536,6 @@
 
         return (
           <div className="h-full w-full flex flex-col overflow-hidden bg-slate-100">
-            {/* Compact Mobile & Desktop Top Bar */}
             <header className="bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 shadow-xs z-30 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-9 h-9 rounded-xl bg-red-700 text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-xs">
@@ -526,7 +574,6 @@
               </button>
             </header>
 
-            {/* Compact GPS Permission Banner when not active */}
             {gpsStatus !== 'active' && (
               <div className="bg-blue-600 text-white px-3 py-2 flex items-center justify-between gap-2 z-30 shrink-0">
                 <p className="text-xs leading-snug">
@@ -541,9 +588,7 @@
               </div>
             )}
 
-            {/* Main Split Container (Desktop Sidebar + Full-Screen Mobile Map) */}
             <div className="flex-1 flex flex-col lg:flex-row relative overflow-hidden">
-              {/* Desktop Left Sidebar */}
               <aside className="hidden lg:flex lg:w-96 bg-white border-r border-slate-200 flex-col overflow-y-auto z-20">
                 <div className="p-4 border-b border-slate-100 bg-slate-50/70 space-y-2.5">
                   <div className="flex items-center justify-between">
@@ -650,11 +695,9 @@
                 </div>
               </aside>
 
-              {/* Full-Height Interactive Map Area */}
               <main className="flex-1 relative w-full h-full">
                 <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-                {/* Mobile Horizontal Quick-Jump Chips at Top of Map */}
                 <div className="lg:hidden absolute top-2.5 left-0 right-0 z-10 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
                   {CAMPUS_LANDMARKS.map((place, idx) => {
                     const isSelected = selectedPlace?.id === place.id;
@@ -680,7 +723,6 @@
                   })}
                 </div>
 
-                {/* Floating Right Thumb Controls (My Location & Recenter) */}
                 <div className="absolute top-14 lg:top-4 right-3 z-10 flex flex-col gap-2">
                   <button
                     onClick={() => handleLocateMe(true)}
@@ -707,7 +749,6 @@
                   </button>
                 </div>
 
-                {/* Active Route Pill Banner */}
                 {routeActive && routeStats && mobileTab === 'map' && (
                   <div className="absolute top-14 lg:top-4 left-3 right-16 lg:right-auto lg:w-80 z-10 bg-red-700 text-white rounded-2xl px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2">
                     <div className="min-w-0">
@@ -728,7 +769,6 @@
                   </div>
                 )}
 
-                {/* Floating Selected Place Card */}
                 {selectedPlace && mobileTab === 'map' && (
                   <div className="absolute bottom-3 left-3 right-3 lg:bottom-5 lg:left-5 lg:right-auto lg:w-96 z-10 bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-200 p-3.5">
                     <div className="flex items-start justify-between gap-2">
@@ -779,7 +819,6 @@
                   </div>
                 )}
 
-                {/* Mobile Expandable Drawer for "Route" & "7 Places" */}
                 {mobileTab !== 'map' && (
                   <div className="lg:hidden absolute inset-x-0 bottom-0 top-12 z-20 bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 flex flex-col overflow-hidden">
                     <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
@@ -897,7 +936,6 @@
               </main>
             </div>
 
-            {/* Mobile Bottom Navigation Bar (Thumb-Friendly) */}
             <nav className="lg:hidden bg-white border-t border-slate-200 px-3 pt-2 safe-bottom grid grid-cols-3 gap-2 z-30 shrink-0">
               <button
                 onClick={() => setMobileTab('map')}
